@@ -3,7 +3,7 @@
 <html lang="en-GB"><head>
 <meta name="copyright" content="© 2026 BenchMark Learning. All rights reserved."><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14181F">
-<title>Blueprint Blitz · BenchMark</title>
+<title>Drawing Board Blitz · BenchMark</title>
 <style>
 :root{--bg:#14181F;--panel:#1D232D;--panel2:#252C38;--line:#33404F;--ink:#EEF2F7;--muted:#9AA7B8;--cy:#8FD3E8;--lil:#CDB6F2;--mint:#8FE0B5;--rose:#F5A3B5;--peri:#9CA8EC;--grid:rgba(143,211,232,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -35,7 +35,7 @@ h1 b{color:var(--cy)}
 .hud .sc{font-size:24px;font-variant-numeric:tabular-nums}
 .hud .cb{font-size:13px;color:#0E1620;background:var(--lil);border-radius:999px;padding:3px 10px;opacity:0;transition:opacity .2s}
 .hud .cb.on{opacity:1}
-.hud .lv{margin-left:auto;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.hud .lv{margin-left:auto;margin-right:2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lives{display:flex;gap:4px}.lives svg{width:20px;height:20px;color:var(--rose)}.lives svg.off{opacity:.18}
 #field{position:relative;flex:1;min-height:380px}
 .tile{position:absolute;top:0;width:23%;aspect-ratio:1/1.02;border:1.5px solid var(--cy);border-radius:14px;background:rgba(20,28,40,.92);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:6px;will-change:transform;box-shadow:0 0 0 0 rgba(143,211,232,.4)}
@@ -55,6 +55,12 @@ h1 b{color:var(--cy)}
 .flash{position:absolute;inset:0;pointer-events:none;border-radius:18px;box-shadow:inset 0 0 0 0 var(--rose)}
 .flash.on{animation:fl .35s}
 @keyframes fl{30%{box-shadow:inset 0 0 0 6px var(--rose)}}
+/* ----- full screen while playing ----- */
+body.playing{overflow:hidden}
+body.playing #play,body.playing #end{position:fixed;inset:0;z-index:50;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:auto}
+body.playing #end{max-width:none}body.playing #end>*{max-width:560px;margin-left:auto;margin-right:auto}
+.xbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.xbtn svg{width:18px;height:18px}
 /* ----- end + library ----- */
 #end,#lib{display:none}
 .big{font-size:54px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums;color:var(--cy)}
@@ -70,15 +76,15 @@ h2{font-size:18px;margin:18px 0 6px}
 <div class="top"><a class="back" href="graphics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Graphics</a></div>
 
 <section id="home">
- <h1>Blueprint <b>Blitz</b></h1>
- <p class="lede">Symbols drop down the drawing sheet. Tap the one named in the title block before it reaches the red line. Three leads, then the sheet is finished.</p>
+ <h1>Drawing Board <b>Blitz</b></h1>
+ <p class="lede">Symbols drop down the drawing sheet. Tap the one named in the title block before it reaches the red line. Three leads, then the sheet is finished. The game opens full screen: tap the cross, or press Esc, to leave.</p>
  <div class="decks" id="decks"></div>
  <div class="row"><button class="btn" id="openLib">Symbol library</button></div>
  <p class="note">Every symbol here is one you can be asked about in the National 5 question paper. Scores stay on this device.</p>
 </section>
 
 <section id="play">
- <div class="hud"><span class="sc" id="sc">0</span><span class="cb" id="cb">×2</span><span class="lives" id="lives"></span><span class="lv" id="lv">Sheet 1</span></div>
+ <div class="hud"><span class="sc" id="sc">0</span><span class="cb" id="cb">×2</span><span class="lives" id="lives"></span><span class="lv" id="lv">Sheet 1</span><button type="button" class="xbtn" id="quit" aria-label="Leave the game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="sheet" id="field" aria-live="off"><div class="base"></div><div class="flash" id="flash"></div></div>
  <div class="target"><div class="k">Find</div><div class="v" id="tg"></div></div>
 </section>
@@ -111,11 +117,14 @@ const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-5L16 4.5a2.1 2.1 0 0 1 3 3L8.5 18z"/><path d="M14 6.5l3 3"/></svg>';
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function show(id){['home','play','end','lib'].forEach(x=>{$(x).style.display=x===id?(x==='play'?'flex':'block'):'none'})}
-function paintHome(){const st=load();$('decks').innerHTML=DECKS.map(d=>`<button class="deck" style="--c:${d.c}" data-d="${d.id}"><span class="pv">${d.pv.map(k=>G.svg(k)).join('')}</span><b>${d.n}</b><span>${d.s}</span><span class="best">${st[d.id]?'Best '+st[d.id]:'Not played yet'}</span></button>`).join('');show('home')}
+function leaveFull(){document.body.classList.remove('playing');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function goFull(){document.body.classList.add('playing');try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
+function clearField(){document.querySelectorAll('#field .tile,#field .spark').forEach(e=>e.remove())}
+function paintHome(){leaveFull();if(g&&!g.over){g.over=true;cancelAnimationFrame(raf)}clearField();const st=load();$('decks').innerHTML=DECKS.map(d=>`<button class="deck" style="--c:${d.c}" data-d="${d.id}"><span class="pv">${d.pv.map(k=>G.svg(k)).join('')}</span><b>${d.n}</b><span>${d.s}</span><span class="best">${st[d.id]?'Best '+st[d.id]:'Not played yet'}</span></button>`).join('');show('home')}
 let g=null,raf=0;
 function start(deck){const pool=deck==='all'?G.keys():G.keys(deck);
  g={deck,pool,queue:shuf(pool.slice()),score:0,combo:0,lives:3,hits:0,level:1,missed:new Set(),tiles:[],target:null,over:false,last:0,rounds:0};
- $('lives').innerHTML=HEART.repeat(3);hud();show('play');next();cancelAnimationFrame(raf);g.last=performance.now();raf=requestAnimationFrame(tick)}
+ clearField();goFull();$('lives').innerHTML=HEART.repeat(3);hud();show('play');next();cancelAnimationFrame(raf);g.last=performance.now();raf=requestAnimationFrame(tick)}
 function hud(){$('sc').textContent=g.score;const c=$('cb');c.textContent='×'+Math.min(5,1+Math.floor(g.combo/3));c.classList.toggle('on',g.combo>=3);$('lv').textContent='Sheet '+g.level;[...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=g.lives))}
 function next(){const f=$('field');g.tiles.forEach(t=>t.el.remove());g.tiles=[];
  if(!g.queue.length)g.queue=shuf(g.pool.slice());
@@ -140,11 +149,12 @@ function tick(now){if(!g||g.over)return;const dt=Math.min(50,now-g.last);g.last=
  g.tiles.forEach(t=>{if(t.dead)return;t.y+=t.v*dt;t.el.style.transform=`translateY(${t.y}px)`;if(t.y+t.el.offsetHeight>=H-3){t.dead=true;if(t.k===g.target)missed=true;else t.el.classList.add('gone')}});
  if(missed){g.tiles.forEach(x=>{x.dead=true;x.el.classList.add(x.k===g.target?'bad':'gone')});lose();if(!g.over)setTimeout(()=>{if(!g.over)next()},650)}
  raf=requestAnimationFrame(tick)}
-function end(){g.over=true;cancelAnimationFrame(raf);const st=load(),was=st[g.deck]||0,best=Math.max(was,g.score);st[g.deck]=best;st.plays=(st.plays||0)+1;st.last=Date.now();save(st);
+function end(){g.over=true;cancelAnimationFrame(raf);clearField();const st=load(),was=st[g.deck]||0,best=Math.max(was,g.score);st[g.deck]=best;st.plays=(st.plays||0)+1;st.last=Date.now();save(st);
  $('endS').textContent=g.score;$('endT').textContent=g.score>was&&was?'New best score':'Sheet finished';$('endB').textContent=`${g.hits} correct · reached sheet ${g.level} · best ${best}`;
  const m=[...g.missed];$('revW').style.display=m.length?'block':'none';$('rev').innerHTML=m.map(k=>`<div class="card">${G.svg(k)}<b>${S[k].n}</b>${S[k].u}</div>`).join('');show('end')}
 function lib(){$('libB').innerHTML=Object.keys(G.GROUPS).map(gr=>`<h2>${G.GROUPS[gr]}</h2><div class="rev">${G.keys(gr).map(k=>`<div class="card">${G.svg(k)}<b>${S[k].n}</b>${S[k].u}</div>`).join('')}</div>`).join('');show('lib')}
 $('decks').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)start(b.dataset.d)});
+$('quit').onclick=paintHome;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('playing'))paintHome()});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('playing')&&g&&!g.over)paintHome()});
 $('again').onclick=()=>start(g.deck);$('home2').onclick=paintHome;$('home3').onclick=paintHome;$('openLib').onclick=lib;
 document.addEventListener('visibilitychange',()=>{if(g&&!g.over){if(document.hidden)cancelAnimationFrame(raf);else{g.last=performance.now();raf=requestAnimationFrame(tick)}}});
 window.__BLITZ={get g(){return g},start,tap,end};
