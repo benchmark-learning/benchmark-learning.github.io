@@ -38,20 +38,20 @@ h1 b{color:var(--cy)}
 .hud .lv{margin-left:auto;margin-right:2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .lives{display:flex;gap:4px}.lives svg{width:20px;height:20px;color:var(--rose)}.lives svg.off{opacity:.18}
 #field{position:relative;flex:1;min-height:380px}
-.tile{position:absolute;top:0;width:23%;aspect-ratio:1/1.02;border:1.5px solid var(--cy);border-radius:14px;background:rgba(20,28,40,.92);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:6px;will-change:transform;box-shadow:0 0 0 0 rgba(143,211,232,.4)}
-.tile svg{width:100%;height:auto;pointer-events:none}
-.tile.nm{font-size:13.5px;font-weight:700;text-align:center;line-height:1.15;aspect-ratio:1/.8}
-.tile.hit{border-color:var(--mint);background:rgba(143,224,181,.18);transition:opacity .25s,scale .25s;scale:1.25;opacity:0}
+.tile{position:absolute;top:0;left:0;border:2.5px solid var(--tc,var(--cy));border-radius:16px;background:color-mix(in srgb,var(--tc,#8FD3E8) 13%,#131A25);background-clip:padding-box;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:5px;will-change:transform;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.tile svg{width:100%;height:100%;pointer-events:none}
+.tile.nm{font-size:clamp(14px,4.1vw,19px);font-weight:800;text-align:center;line-height:1.15;color:var(--tc,var(--ink))}
+.tile.hit{border-color:var(--mint);background:rgba(143,224,181,.18);transition:opacity .25s;opacity:0}
 .tile.bad{border-color:var(--rose);animation:shake .3s}
 .tile.gone{opacity:.25;border-style:dashed}
-@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+@keyframes shake{25%{margin-left:-6px}75%{margin-left:6px}}
 .base{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--rose) 0 14px,transparent 14px 20px,var(--rose) 20px 23px,transparent 23px 29px)}
 .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--mint);pointer-events:none;animation:sp .5s ease-out forwards}
 @keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .target{margin-top:10px;border:1.5px solid var(--lil);border-radius:14px;background:var(--panel);display:grid;grid-template-columns:auto 1fr;align-items:center;min-height:74px}
 .target .k{writing-mode:vertical-rl;rotate:180deg;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#0E1620;background:var(--lil);align-self:stretch;display:flex;align-items:center;justify-content:center;padding:0 5px;border-radius:0 12px 12px 0;font-weight:800}
 .target .v{padding:8px 14px;font-size:21px;font-weight:800;display:flex;align-items:center;gap:12px}
-.target .v svg{width:110px;height:auto;color:var(--lil)}
+.target .v svg{width:min(190px,48vw);height:auto;color:var(--ink)}
 .flash{position:absolute;inset:0;pointer-events:none;border-radius:18px;box-shadow:inset 0 0 0 0 var(--rose)}
 .flash.on{animation:fl .35s}
 @keyframes fl{30%{box-shadow:inset 0 0 0 6px var(--rose)}}
@@ -77,7 +77,7 @@ h2{font-size:18px;margin:18px 0 6px}
 
 <section id="home">
  <h1>Drawing Board <b>Blitz</b></h1>
- <p class="lede">Symbols drop down the drawing sheet. Tap the one named in the title block before it reaches the red line. Three leads, then the sheet is finished. The game opens full screen: tap the cross, or press Esc, to leave.</p>
+ <p class="lede">Symbols drop down the drawing sheet. Tap the one named in the title block before it reaches the red line. You start with two big tiles, falling slowly. Every five correct answers is a new sheet: more tiles, then more speed. Three leads, then the sheet is finished. The game opens full screen: tap the cross, or press Esc, to leave.</p>
  <div class="decks" id="decks"></div>
  <div class="row"><button class="btn" id="openLib">Symbol library</button></div>
  <p class="note">Every symbol here is one you can be asked about in the National 5 question paper. Scores stay on this device.</p>
@@ -126,19 +126,30 @@ function start(deck){const pool=deck==='all'?G.keys():G.keys(deck);
  g={deck,pool,queue:shuf(pool.slice()),score:0,combo:0,lives:3,hits:0,level:1,missed:new Set(),tiles:[],target:null,over:false,last:0,rounds:0};
  clearField();goFull();$('lives').innerHTML=HEART.repeat(3);hud();show('play');next();cancelAnimationFrame(raf);g.last=performance.now();raf=requestAnimationFrame(tick)}
 function hud(){$('sc').textContent=g.score;const c=$('cb');c.textContent='×'+Math.min(5,1+Math.floor(g.combo/3));c.classList.toggle('on',g.combo>=3);$('lv').textContent='Sheet '+g.level;[...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=g.lives))}
+const PAL=['#8FD3E8','#CDB6F2','#8FE0B5','#F5A3B5','#9CA8EC','#F6C3A8'];
+/* how many tiles fall on each sheet (five correct answers to a sheet): two, then three, four, five and finally six */
+function tilesFor(lv){return lv<=2?2:lv<=4?3:lv<=6?4:lv<=9?5:6}
+/* seconds for a tile to cross the sheet: gentle for sheets 1 to 5, then quicker each sheet, never under 4 s */
+function fallTime(lv){return lv<=5?9.6-(lv-1)*.3:Math.max(4,8.4-(lv-5)*.45)}
+/* zoom a drawing in so it fills its tile */
+function fit(el){const sv=el.querySelector('svg');if(!sv)return;try{const b=sv.getBBox();if(b.width>0||b.height>0){const p=3,w=Math.max(b.width,30),h=Math.max(b.height,16);sv.setAttribute('viewBox',[(b.x-(w-b.width)/2-p).toFixed(1),(b.y-(h-b.height)/2-p).toFixed(1),(w+2*p).toFixed(1),(h+2*p).toFixed(1)].join(' '))}}catch(e){}}
 function next(){const f=$('field');g.tiles.forEach(t=>t.el.remove());g.tiles=[];
  if(!g.queue.length)g.queue=shuf(g.pool.slice());
  const key=g.queue.pop();g.target=key;g.rounds++;
  /* distractors come from the same group, so look-alikes sit side by side */
- const same=g.pool.filter(k=>k!==key&&S[k].g===S[key].g),others=shuf(same).slice(0,3);
+ const n=tilesFor(g.level),same=g.pool.filter(k=>k!==key&&S[k].g===S[key].g),others=shuf(same).slice(0,n-1);
  const opts=shuf([key,...others]);
  const rev=g.level>=3&&g.rounds%3===0; /* reversed round: the symbol is in the title block, the names fall */
- $('tg').innerHTML=rev?G.svg(key):S[key].n;
- const W=f.clientWidth,lane=W/opts.length,H=f.clientHeight;
- const base=(H/ (7.2-Math.min(4.2,g.level*.45)))/1000; /* px per ms: a tile takes about 6.7 s on sheet 1, 3 s by sheet 9 */
- opts.forEach((k,i)=>{const el=document.createElement('button');el.className='tile'+(rev?' nm':'');el.innerHTML=rev?S[k].n:G.svg(k);el.setAttribute('aria-label',rev?S[k].n:'symbol option '+(i+1));
-  el.style.left=(i*lane+lane*.5-W*.115)+'px';f.appendChild(el);
-  const t={k,el,y:-110-Math.random()*70,v:base*(.92+Math.random()*.16),dead:false};el.addEventListener('pointerdown',e=>{e.preventDefault();tap(t)});g.tiles.push(t)})}
+ $('tg').innerHTML=rev?G.svg(key,true):S[key].n;if(rev)fit($('tg'));
+ const W=f.clientWidth,H=f.clientHeight,lanes=W<560?2:Math.min(opts.length,3),lane=W/lanes;
+ const tw=Math.round(Math.min(lane-12,opts.length===2?250:(W<560?152:210),H*.3/.72)),th=Math.round(tw*.72),play=Math.max(0,(lane-tw-10)/2);
+ const v=H/fallTime(g.level)/1000,step=th*.62,cols=shuf(PAL.slice());
+ /* tiles set off one after another and never follow each other down the same lane, so they cannot overlap */
+ const order=[];for(let i=0;i<opts.length;i++){let l;do{l=Math.floor(Math.random()*lanes)}while(i&&l===order[i-1]);order.push(l)}
+ opts.forEach((k,i)=>{const el=document.createElement('button');el.className='tile'+(rev?' nm':'');el.innerHTML=rev?S[k].n:G.svg(k,true);el.setAttribute('aria-label',rev?S[k].n:'symbol option '+(i+1));
+  el.style.width=tw+'px';el.style.height=th+'px';el.style.setProperty('--tc',cols[i%cols.length]);
+  const x=order[i]*lane+(lane-tw)/2+(opts.length>2?(Math.random()*2-1)*play:0),y=-th-8-i*step;f.appendChild(el);if(!rev&&!S[k].z)fit(el);
+  const t={k,el,x,y,v,h:th,dead:false};el.style.transform=`translate(${x}px,${y}px)`;el.addEventListener('pointerdown',e=>{e.preventDefault();tap(t)});g.tiles.push(t)})}
 function burst(el){const f=$('field'),r=el.getBoundingClientRect(),fr=f.getBoundingClientRect();for(let i=0;i<10;i++){const s=document.createElement('i');s.className='spark';const a=Math.PI*2*i/10;s.style.left=(r.left-fr.left+r.width/2)+'px';s.style.top=(r.top-fr.top+r.height/2)+'px';s.style.setProperty('--dx',Math.cos(a)*60+'px');s.style.setProperty('--dy',Math.sin(a)*60+'px');if(i%2)s.style.background='#CDB6F2';f.appendChild(s);setTimeout(()=>s.remove(),520)}}
 function lose(){g.lives--;g.combo=0;g.missed.add(g.target);const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}hud();if(g.lives<=0)end()}
 function tap(t){if(g.over||t.dead)return;
@@ -146,7 +157,7 @@ function tap(t){if(g.over||t.dead)return;
   if(g.hits%5===0)g.level++;hud();g.tiles.forEach(x=>{x.dead=true;if(x!==t)x.el.classList.add('gone')});setTimeout(()=>{if(!g.over)next()},260)}
  else{t.dead=true;t.el.classList.add('bad','gone');lose()}}
 function tick(now){if(!g||g.over)return;const dt=Math.min(50,now-g.last);g.last=now;const H=$('field').clientHeight;let missed=false;
- g.tiles.forEach(t=>{if(t.dead)return;t.y+=t.v*dt;t.el.style.transform=`translateY(${t.y}px)`;if(t.y+t.el.offsetHeight>=H-3){t.dead=true;if(t.k===g.target)missed=true;else t.el.classList.add('gone')}});
+ g.tiles.forEach(t=>{if(t.dead)return;t.y+=t.v*dt;t.el.style.transform=`translate(${t.x}px,${t.y}px)`;if(t.y+t.h>=H-3){t.dead=true;if(t.k===g.target)missed=true;else t.el.classList.add('gone')}});
  if(missed){g.tiles.forEach(x=>{x.dead=true;x.el.classList.add(x.k===g.target?'bad':'gone')});lose();if(!g.over)setTimeout(()=>{if(!g.over)next()},650)}
  raf=requestAnimationFrame(tick)}
 function end(){g.over=true;cancelAnimationFrame(raf);clearField();const st=load(),was=st[g.deck]||0,best=Math.max(was,g.score);st[g.deck]=best;st.plays=(st.plays||0)+1;st.last=Date.now();save(st);

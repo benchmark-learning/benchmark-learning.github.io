@@ -62,6 +62,12 @@ const S={
  'b-treenew':{n:'Proposed tree',g:'build',u:'A new tree that will be planted.',d:()=>w(`<circle cx="48" cy="32" r="16" stroke-width="2.8"/><path d="M48 23 V41 M39 32 H57" stroke-width="2"/>`)},
  'b-contour':{n:'Contours',g:'build',u:'Lines joining points of equal height on a site plan; the number is the height.',d:()=>w(`<path d="M34 12 C40 30 52 30 84 36 M30 30 C34 46 52 44 82 46 M28 50 C40 60 58 54 84 54" stroke-width="1.6"/>${tx(24,14,'20',8)}${tx(21,32,'15',8)}${tx(19,53,'10',8)}`)}
 };
+/* close-up drawings of the five plain line types, for small screens: same weights and dash lengths, shown at about twice the size */
+const zl=(a)=>`<svg viewBox="0 0 56 34" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M3 17 H53" ${a}/></svg>`;
+S['l-outline'].z=()=>zl(`stroke-width="${K}"`);S['l-projection'].z=()=>zl('stroke-width="1"');S['l-hidden'].z=()=>zl(`stroke-width="1.2" ${HID}`);
+S['l-centre'].z=()=>zl(`stroke-width="1.2" ${CH}`);S['l-fold'].z=()=>zl('stroke-width="1.2" stroke-dasharray="11 3 1.6 3 1.6 3"');
+S['l-cutting'].z=()=>`<svg viewBox="0 0 56 34" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M10 22 H46" stroke-width="1.1" ${CH}/><path d="M3 22 H11 M45 22 H53" stroke-width="${K}" stroke-linecap="butt"/><path d="M7 21 V9 M49 21 V9" stroke-width="1"/>${ah(7,8,-90)}${ah(49,8,-90)}${tx(14,11,'A',8)}${tx(42,11,'A',8)}</svg>`;
+S['l-dimension'].z=()=>`<svg viewBox="0 0 56 34" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 12 V30 M50 12 V30" stroke-width="1"/>${dim(6,19,50,19)}${tx(28,15,'40',8)}</svg>`;
 const GROUPS={line:'Line types',dim:'Dimensioning',build:'Building symbols'};
-window.GCSYM={S,GROUPS,svg:k=>S[k]?S[k].d():'',keys:g=>Object.keys(S).filter(k=>!g||S[k].g===g)};
+window.GCSYM={S,GROUPS,svg:(k,zoom)=>S[k]?(zoom&&S[k].z?S[k].z():S[k].d()):'',keys:g=>Object.keys(S).filter(k=>!g||S[k].g===g)};
 })();
