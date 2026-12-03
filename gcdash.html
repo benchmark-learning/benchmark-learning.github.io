@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<!-- © 2026 BenchMark Learning. All rights reserved. No part of this site may be copied, reproduced or republished without permission. -->
+<html lang="en-GB"><head>
+<meta name="copyright" content="© 2026 BenchMark Learning. All rights reserved."><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14181F">
+<title>Blueprint Blitz · BenchMark</title>
+<style>
+:root{--bg:#14181F;--panel:#1D232D;--panel2:#252C38;--line:#33404F;--ink:#EEF2F7;--muted:#9AA7B8;--cy:#8FD3E8;--lil:#CDB6F2;--mint:#8FE0B5;--rose:#F5A3B5;--peri:#9CA8EC;--grid:rgba(143,211,232,.09)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Public Sans','Segoe UI',system-ui,-apple-system,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.back svg{width:16px;height:16px}
+h1{font-size:30px;margin:6px 0 4px;letter-spacing:.02em;line-height:1.05}
+h1 b{color:var(--cy)}
+.lede{color:var(--muted);margin:0 0 16px;font-size:15px;line-height:1.45}
+.sheet{position:relative;border:1px solid var(--line);border-radius:18px;background:
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 24px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 100%,
+ radial-gradient(120% 80% at 50% 0%,#1F2A3A 0%,#161C26 70%);overflow:hidden}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.deck{text-align:left;border:1px solid var(--line);border-top:5px solid var(--c,var(--cy));border-radius:16px;background:linear-gradient(160deg,#2A313D,#1D232D);padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.deck .pv{display:flex;gap:6px;color:var(--c,var(--cy))}
+.deck .pv svg{width:46px;height:31px}
+.deck b{font-size:17px}.deck span{font-size:13px;color:var(--muted)}
+.deck .best{margin-top:auto;font-size:12px;color:var(--c,var(--cy));letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:11px 18px;font-weight:700}
+.btn.go{background:var(--cy);color:#0E1620;border-color:var(--cy)}
+/* ----- play ----- */
+#play{display:none;flex:1;flex-direction:column;min-height:0}
+.hud{display:flex;align-items:center;gap:12px;font-weight:800;margin-bottom:8px}
+.hud .sc{font-size:24px;font-variant-numeric:tabular-nums}
+.hud .cb{font-size:13px;color:#0E1620;background:var(--lil);border-radius:999px;padding:3px 10px;opacity:0;transition:opacity .2s}
+.hud .cb.on{opacity:1}
+.hud .lv{margin-left:auto;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lives{display:flex;gap:4px}.lives svg{width:20px;height:20px;color:var(--rose)}.lives svg.off{opacity:.18}
+#field{position:relative;flex:1;min-height:380px}
+.tile{position:absolute;top:0;width:23%;aspect-ratio:1/1.02;border:1.5px solid var(--cy);border-radius:14px;background:rgba(20,28,40,.92);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:6px;will-change:transform;box-shadow:0 0 0 0 rgba(143,211,232,.4)}
+.tile svg{width:100%;height:auto;pointer-events:none}
+.tile.nm{font-size:13.5px;font-weight:700;text-align:center;line-height:1.15;aspect-ratio:1/.8}
+.tile.hit{border-color:var(--mint);background:rgba(143,224,181,.18);transition:opacity .25s,scale .25s;scale:1.25;opacity:0}
+.tile.bad{border-color:var(--rose);animation:shake .3s}
+.tile.gone{opacity:.25;border-style:dashed}
+@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.base{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--rose) 0 14px,transparent 14px 20px,var(--rose) 20px 23px,transparent 23px 29px)}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--mint);pointer-events:none;animation:sp .5s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.target{margin-top:10px;border:1.5px solid var(--lil);border-radius:14px;background:var(--panel);display:grid;grid-template-columns:auto 1fr;align-items:center;min-height:74px}
+.target .k{writing-mode:vertical-rl;rotate:180deg;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#0E1620;background:var(--lil);align-self:stretch;display:flex;align-items:center;justify-content:center;padding:0 5px;border-radius:0 12px 12px 0;font-weight:800}
+.target .v{padding:8px 14px;font-size:21px;font-weight:800;display:flex;align-items:center;gap:12px}
+.target .v svg{width:110px;height:auto;color:var(--lil)}
+.flash{position:absolute;inset:0;pointer-events:none;border-radius:18px;box-shadow:inset 0 0 0 0 var(--rose)}
+.flash.on{animation:fl .35s}
+@keyframes fl{30%{box-shadow:inset 0 0 0 6px var(--rose)}}
+/* ----- end + library ----- */
+#end,#lib{display:none}
+.big{font-size:54px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums;color:var(--cy)}
+.rev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px 10px;font-size:13px;color:var(--muted)}
+.card svg{width:100%;height:auto;color:var(--ink)}
+.card b{display:block;color:var(--ink);font-size:14px;margin:2px 0}
+h2{font-size:18px;margin:18px 0 6px}
+.note{font-size:12.5px;color:var(--muted);margin-top:16px}
+@media (prefers-reduced-motion:reduce){.spark{display:none}.tile.hit{scale:1}}
+</style></head>
+<body><div class="wrap">
+<div class="top"><a class="back" href="graphics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Graphics</a></div>
+
+<section id="home">
+ <h1>Blueprint <b>Blitz</b></h1>
+ <p class="lede">Symbols drop down the drawing sheet. Tap the one named in the title block before it reaches the red line. Three leads, then the sheet is finished.</p>
+ <div class="decks" id="decks"></div>
+ <div class="row"><button class="btn" id="openLib">Symbol library</button></div>
+ <p class="note">Every symbol here is one you can be asked about in the National 5 question paper. Scores stay on this device.</p>
+</section>
+
+<section id="play">
+ <div class="hud"><span class="sc" id="sc">0</span><span class="cb" id="cb">×2</span><span class="lives" id="lives"></span><span class="lv" id="lv">Sheet 1</span></div>
+ <div class="sheet" id="field" aria-live="off"><div class="base"></div><div class="flash" id="flash"></div></div>
+ <div class="target"><div class="k">Find</div><div class="v" id="tg"></div></div>
+</section>
+
+<section id="end">
+ <p class="lede" id="endT" style="margin-bottom:0">Sheet finished</p>
+ <div class="big" id="endS">0</div>
+ <p class="lede" id="endB"></p>
+ <div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="home2">Change deck</button></div>
+ <div id="revW"><h2>Look at these again</h2><div class="rev" id="rev"></div></div>
+</section>
+
+<section id="lib">
+ <h1 style="font-size:24px">Symbol library</h1>
+ <div id="libB"></div>
+ <div class="row"><button class="btn" id="home3">Back</button></div>
+</section>
+</div>
+<script src="gcsymbols.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),G=window.GCSYM,S=G.S;
+const DECKS=[{id:'line',n:'Line types',s:'Seven lines every drawing uses',c:'#8FD3E8',pv:['l-hidden','l-centre']},
+ {id:'dim',n:'Dimensioning',s:'Sizes, the right way',c:'#CDB6F2',pv:['d-radial','d-af']},
+ {id:'build',n:'Building symbols',s:'Floor plans and site plans',c:'#8FE0B5',pv:['b-lamp','b-door']},
+ {id:'all',n:'Full sheet',s:'Everything, mixed',c:'#9CA8EC',pv:['d-third','b-north']}];
+const KEY='bm-gc-blitz';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-5L16 4.5a2.1 2.1 0 0 1 3 3L8.5 18z"/><path d="M14 6.5l3 3"/></svg>';
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){['home','play','end','lib'].forEach(x=>{$(x).style.display=x===id?(x==='play'?'flex':'block'):'none'})}
+function paintHome(){const st=load();$('decks').innerHTML=DECKS.map(d=>`<button class="deck" style="--c:${d.c}" data-d="${d.id}"><span class="pv">${d.pv.map(k=>G.svg(k)).join('')}</span><b>${d.n}</b><span>${d.s}</span><span class="best">${st[d.id]?'Best '+st[d.id]:'Not played yet'}</span></button>`).join('');show('home')}
+let g=null,raf=0;
+function start(deck){const pool=deck==='all'?G.keys():G.keys(deck);
+ g={deck,pool,queue:shuf(pool.slice()),score:0,combo:0,lives:3,hits:0,level:1,missed:new Set(),tiles:[],target:null,over:false,last:0,rounds:0};
+ $('lives').innerHTML=HEART.repeat(3);hud();show('play');next();cancelAnimationFrame(raf);g.last=performance.now();raf=requestAnimationFrame(tick)}
+function hud(){$('sc').textContent=g.score;const c=$('cb');c.textContent='×'+Math.min(5,1+Math.floor(g.combo/3));c.classList.toggle('on',g.combo>=3);$('lv').textContent='Sheet '+g.level;[...$('lives').children].forEach((e,i)=>e.classList.toggle('off',i>=g.lives))}
+function next(){const f=$('field');g.tiles.forEach(t=>t.el.remove());g.tiles=[];
+ if(!g.queue.length)g.queue=shuf(g.pool.slice());
+ const key=g.queue.pop();g.target=key;g.rounds++;
+ /* distractors come from the same group, so look-alikes sit side by side */
+ const same=g.pool.filter(k=>k!==key&&S[k].g===S[key].g),others=shuf(same).slice(0,3);
+ const opts=shuf([key,...others]);
+ const rev=g.level>=3&&g.rounds%3===0; /* reversed round: the symbol is in the title block, the names fall */
+ $('tg').innerHTML=rev?G.svg(key):S[key].n;
+ const W=f.clientWidth,lane=W/opts.length,H=f.clientHeight;
+ const base=(H/ (7.2-Math.min(4.2,g.level*.45)))/1000; /* px per ms: a tile takes about 6.7 s on sheet 1, 3 s by sheet 9 */
+ opts.forEach((k,i)=>{const el=document.createElement('button');el.className='tile'+(rev?' nm':'');el.innerHTML=rev?S[k].n:G.svg(k);el.setAttribute('aria-label',rev?S[k].n:'symbol option '+(i+1));
+  el.style.left=(i*lane+lane*.5-W*.115)+'px';f.appendChild(el);
+  const t={k,el,y:-110-Math.random()*70,v:base*(.92+Math.random()*.16),dead:false};el.addEventListener('pointerdown',e=>{e.preventDefault();tap(t)});g.tiles.push(t)})}
+function burst(el){const f=$('field'),r=el.getBoundingClientRect(),fr=f.getBoundingClientRect();for(let i=0;i<10;i++){const s=document.createElement('i');s.className='spark';const a=Math.PI*2*i/10;s.style.left=(r.left-fr.left+r.width/2)+'px';s.style.top=(r.top-fr.top+r.height/2)+'px';s.style.setProperty('--dx',Math.cos(a)*60+'px');s.style.setProperty('--dy',Math.sin(a)*60+'px');if(i%2)s.style.background='#CDB6F2';f.appendChild(s);setTimeout(()=>s.remove(),520)}}
+function lose(){g.lives--;g.combo=0;g.missed.add(g.target);const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}hud();if(g.lives<=0)end()}
+function tap(t){if(g.over||t.dead)return;
+ if(t.k===g.target){t.dead=true;g.combo++;g.hits++;const mult=Math.min(5,1+Math.floor(g.combo/3));const H=$('field').clientHeight;g.score+=Math.round((10+Math.max(0,10*(1-t.y/H)))*mult);burst(t.el);t.el.classList.add('hit');
+  if(g.hits%5===0)g.level++;hud();g.tiles.forEach(x=>{x.dead=true;if(x!==t)x.el.classList.add('gone')});setTimeout(()=>{if(!g.over)next()},260)}
+ else{t.dead=true;t.el.classList.add('bad','gone');lose()}}
+function tick(now){if(!g||g.over)return;const dt=Math.min(50,now-g.last);g.last=now;const H=$('field').clientHeight;let missed=false;
+ g.tiles.forEach(t=>{if(t.dead)return;t.y+=t.v*dt;t.el.style.transform=`translateY(${t.y}px)`;if(t.y+t.el.offsetHeight>=H-3){t.dead=true;if(t.k===g.target)missed=true;else t.el.classList.add('gone')}});
+ if(missed){g.tiles.forEach(x=>{x.dead=true;x.el.classList.add(x.k===g.target?'bad':'gone')});lose();if(!g.over)setTimeout(()=>{if(!g.over)next()},650)}
+ raf=requestAnimationFrame(tick)}
+function end(){g.over=true;cancelAnimationFrame(raf);const st=load(),was=st[g.deck]||0,best=Math.max(was,g.score);st[g.deck]=best;st.plays=(st.plays||0)+1;st.last=Date.now();save(st);
+ $('endS').textContent=g.score;$('endT').textContent=g.score>was&&was?'New best score':'Sheet finished';$('endB').textContent=`${g.hits} correct · reached sheet ${g.level} · best ${best}`;
+ const m=[...g.missed];$('revW').style.display=m.length?'block':'none';$('rev').innerHTML=m.map(k=>`<div class="card">${G.svg(k)}<b>${S[k].n}</b>${S[k].u}</div>`).join('');show('end')}
+function lib(){$('libB').innerHTML=Object.keys(G.GROUPS).map(gr=>`<h2>${G.GROUPS[gr]}</h2><div class="rev">${G.keys(gr).map(k=>`<div class="card">${G.svg(k)}<b>${S[k].n}</b>${S[k].u}</div>`).join('')}</div>`).join('');show('lib')}
+$('decks').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)start(b.dataset.d)});
+$('again').onclick=()=>start(g.deck);$('home2').onclick=paintHome;$('home3').onclick=paintHome;$('openLib').onclick=lib;
+document.addEventListener('visibilitychange',()=>{if(g&&!g.over){if(document.hidden)cancelAnimationFrame(raf);else{g.last=performance.now();raf=requestAnimationFrame(tick)}}});
+window.__BLITZ={get g(){return g},start,tap,end};
+paintHome();
+})();
+</script>
+</body></html>
