@@ -1564,6 +1564,12 @@ nav.tabs button[data-tab][aria-selected="true"]{border:2px solid #F4B3C2!importa
 .hw-go{width:100%;min-height:52px;border:0;border-radius:14px;background:#9FE3B0;color:#16301F;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .hw-go:hover{filter:brightness(1.05)}.hw-go:focus-visible{outline:3px solid #FFF6E6;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.hwpop{animation:none}}
+.hw-big em{font-style:normal;display:block;font-size:1.22em;font-weight:900;color:#FFB3BD;letter-spacing:-.01em;line-height:1.1;margin-top:4px}
+.hw-wait{margin:16px 0 2px;text-align:center;font-size:15px;color:#D9CFD6}.hw-wait b{display:inline-block;min-width:1.2em;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+#hwBtns{display:grid;gap:8px;margin-top:14px}#hwBtns[hidden]{display:none}
+.lvl-beta.lvl-new{top:-13px!important;right:-8px!important;font-size:14px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;border:0;background:#F4B3C2;color:#3A0F1E;box-shadow:0 4px 14px rgba(244,179,194,.45),0 0 0 3px #232428;transform:rotate(6deg);animation:lvlnew 2.4s ease-in-out infinite}
+@keyframes lvlnew{50%{transform:rotate(6deg) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.lvl-beta.lvl-new{animation:none}}
 /* v10.20 padlocks while the homework lock is on */
 body.hw-locked :is(.lt-design,.lt-make,.lt-plan,.lt-cad,.wf-dash,#dgTile .dg-tile,#dgTile>div:first-child){position:relative}
 body.hw-locked :is(.lt-design,.lt-make,.lt-plan,.lt-cad,.wf-dash,#dgTile>div:first-child)::after{content:"";position:absolute;z-index:6;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(43,20,29,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4.5' y='10.5' width='15' height='11' rx='3' fill='%23FFB3BD' stroke='%23FFE3E7' stroke-width='1.2'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5' fill='none' stroke='%23FFB3BD' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='15.4' r='1.7' fill='%235A1A2E'/%3E%3Cpath d='M12 16.4v2.2' stroke='%235A1A2E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 0 0 1.5px #FFB3BD,0 4px 12px rgba(0,0,0,.45);pointer-events:none}
@@ -1781,7 +1787,7 @@ addEventListener("keydown",function(e){var t=e.target;if(!t||!(t.isContentEditab
   <div class="levels">
     <button type="button" class="lvl p1" data-level="N5"><span class="lvl-beta">beta</span><span class="lvl-big">N5</span><span class="lvl-subj">Design and Manufacture</span><span class="lvl-name">National 5</span></button>
     <button type="button" class="lvl p2" data-level="H"><span class="lvl-beta">beta</span><span class="lvl-big">H</span><span class="lvl-subj">Design and Manufacture</span><span class="lvl-name">Higher</span></button>
-    <a class="lvl p3" href="graphics.html" style="text-decoration:none"><span class="lvl-beta">new</span><span class="lvl-big">N5</span><span class="lvl-subj">Graphic Communication</span><span class="lvl-name">National 5</span></a>
+    <a class="lvl p3" href="graphics.html" style="text-decoration:none"><span class="lvl-beta lvl-new">New!</span><span class="lvl-big">N5</span><span class="lvl-subj">Graphic Communication</span><span class="lvl-name">National 5</span></a>
     <button type="button" class="lvl p4" data-soon="Higher Graphic Communication"><span class="lvl-big">H</span><span class="lvl-subj">Graphic Communication</span><span class="lvl-name">Higher</span><span class="lvl-soon">Coming soon</span></button>
     <button type="button" class="lvl p5" data-soon="Advanced Higher Graphic Communication"><span class="lvl-big">AH</span><span class="lvl-subj">Graphic Communication</span><span class="lvl-name">Advanced Higher</span><span class="lvl-soon">Coming soon</span></button>
   </div>
@@ -6338,17 +6344,19 @@ const gate=document.createElement('div');gate.id='d5gate';gate.className='d5gate
 const gateDone=()=>!!(S.streak&&S.streak.d===sday());
 /* v10.18 (teacher, 24 Nov): the Daily 5 is switched off for now. In its place, every time the site or app opens, a homework pop-up:
    supercharge every topic in Learn by Christmas, with the pupil's own count of topics still to go. Set D5_OFF=false to bring the Daily 5 back. */
-const HW_END=new Date(2026,11,20);/* homework mode runs up to and including Fri 19 December 2026 */
+const HW_END=new Date(2026,11,19);/* the reminder runs up to and including Friday 18 December 2026 */
 /* S3 bypass (teacher, 25 Nov): S3 don't have the homework. Password on the pop-up unlocks the full site on that device for good. */
 const HW_S3KEY='bm-hw-s3';const hwExempt=()=>{try{return localStorage.getItem(HW_S3KEY)==='1'}catch(e){return false}};
-const D5_OFF=Date.now()<HW_END.getTime()&&!hwExempt();let HW_SHOWN=false,HW_HID=0;
+/* v11.8 (teacher, 4 Dec): the reminder goes to every device, S3 included, so the old S3 exemption no longer changes anything */
+const D5_OFF=Date.now()<HW_END.getTime();let HW_SHOWN=false,HW_HID=0;
 const SUPER_T={p:1,b:1,o:1,l:1};
 function hwCount(){const lv=S.level==='H'?'H':'N5';let tot=0,n=0;try{LEARN[lv].forEach(t=>{tot++;if(SUPER_T[topicStatus(t.id).tier])n++})}catch(e){}return {lv,tot,n,left:tot-n}}
-function hwDays(){const now=new Date(),x=new Date(2026,11,20);return Math.ceil((x-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}
+function hwDays(){const now=new Date(),x=new Date(2026,11,19);return Math.ceil((x-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}
 /* the lock: until a pupil supercharges at least one new topic today, only Learn is open */
 function hwSupSet(){const lv=S.level==='H'?'H':'N5';const s=[];try{LEARN[lv].forEach(t=>{if(SUPER_T[topicStatus(t.id).tier])s.push(t.id)})}catch(e){}return s}
 function hwBase(){const d=sday();if(!S.hwday||S.hwday.d!==d){S.hwday={d,base:{}}}const lv=S.level==='H'?'H':'N5';if(!S.hwday.base[lv]){S.hwday.base[lv]=hwSupSet();try{save()}catch(e){}}return S.hwday.base[lv]}
-function hwUnlocked(){if(!D5_OFF||VIEW||hwExempt())return true;const c=hwCount();if(c.left<=0)return true;const base=hwBase();return hwSupSet().some(id=>!base.includes(id))}
+/* v11.8 (teacher, 4 Dec): the daily lock is lifted. Everything is open straight away; supercharging is now the pupil's own responsibility. */
+function hwUnlocked(){return true;const c=hwCount();if(c.left<=0)return true;const base=hwBase();return hwSupSet().some(id=>!base.includes(id))}
 const HW_LOCKED_SEL='[data-gotab="design"],[data-gotab="ws"],[data-gotab="cad"],[data-gotab="progress"],[data-gotab="tools"],[data-tooldash],[data-dlab],[data-mlab],.lt-plan,.lt-cad,#jumpPlan,#dgTile';
 function hwBlock(){document.querySelectorAll('.hwblock').forEach(x=>x.remove());const o=document.createElement('div');o.className='hwpop hwblock';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','hwbT');
   o.innerHTML=`<div class="hwbox"><span class="hw-k">${hwBat(20)}Homework first</span><h2 id="hwbT">You can’t do this until you supercharge at least 1 topic today</h2><p class="hw-who">Pick a topic in Learn and get its battery to supercharged. Then everything opens up again for the rest of the day.</p><button type="button" class="hw-go" data-hwb="go">Go to my topics</button><button type="button" class="hw-later" data-hwb="x">Not now</button></div>`;
@@ -6363,28 +6371,24 @@ let HW_WAS=null;function hwCheckUnlock(){if(!D5_OFF||VIEW)return;const u=hwUnloc
 const hwBat=z=>batSVG('p',z);
 function hwShow(){let o=document.getElementById('hwpop');if(o)o.remove();const c=hwCount(),d=hwDays(),lvN=c.lv==='H'?'Higher':'National 5',pc=c.tot?Math.round(100*c.n/c.tot):0;
   o=document.createElement('div');o.id='hwpop';o.className='hwpop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','hwT');o.setAttribute('aria-describedby','hwD');
-  const band=c.left<=0?'g':c.left<5?'g':c.left<10?'a':'r';HW_WAS=hwUnlocked();
-  o.innerHTML=`<div class="hwbox"><span class="hw-k"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Homework</span>
-   <p class="hw-who">If you’re in <b>Mr Patterson’s Higher or National 5 class</b>, your homework is to:</p>
-   <h2 id="hwT"><span class="hw-bat" aria-hidden="true">${hwBat(54)}</span><span>Supercharge every topic in Learn by Christmas</span></h2>
+  const band=c.left<=0?'g':c.left<5?'g':c.left<10?'a':'r';HW_WAS=true;
+  o.innerHTML=`<div class="hwbox"><span class="hw-k"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Homework reminder</span>
+   <p class="hw-who"><b>S4 National 5 and Higher</b> Design and Manufacture:</p>
+   <h2 id="hwT" class="hw-big"><span class="hw-bat" aria-hidden="true">${hwBat(54)}</span><span>Supercharge your topics by <em>Friday 18 December!</em></span></h2>
    <div class="hw-count c-${band}" id="hwD">${c.left>0?`<b>${c.left}</b><span>topic${c.left===1?'':'s'} to go</span>`:`<b>✓</b><span>Every topic supercharged. Brilliant work!</span>`}</div>
    <div class="hw-bar c-${band}" role="img" aria-label="${c.n} of ${c.tot} ${lvN} topics supercharged"><i style="width:${pc}%"></i></div>
-   <p class="hw-meta">${c.n} of ${c.tot} ${lvN} topics supercharged${d>0?` · ${d} day${d===1?'':'s'} left (until Friday 19 December)`:''}</p>${HW_WAS?'':`<p class="hw-lock">${hwBat(20)}<span>Supercharge at least <b>1 topic today</b> to open the Daily Zen, Design lab, Make lab, ${c.lv==='H'?'':'Tool Dash, '}CAD and your revision plan.</span></p>`}
-   <p class="hw-how">A topic is supercharged when its battery is full and you’ve got real past paper questions right.</p>
-   <button type="button" class="hw-go" id="hwGo">${c.left>0?'Continue to supercharge':'Keep them charged'}</button>
-   <form class="hw-s3" id="hwS3" autocomplete="off"><p class="hw-s3t"><b>Are you in S3?</b> You don’t have this homework. Enter the password to unlock the full site.</p>
-    <div class="hw-s3r"><label class="sr-only" for="hwS3p">S3 password</label><input id="hwS3p" type="password" placeholder="Password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="submit">Unlock</button></div>
-    <p class="hw-s3e" id="hwS3e" role="alert" hidden>That’s not the right password. Check with your teacher.</p></form></div>`;
+   <p class="hw-meta">${c.n} of ${c.tot} ${lvN} topics supercharged${d>0?` · ${d} day${d===1?'':'s'} left`:''}</p>
+   <p class="hw-how">Everything in BenchMark is open. Getting your topics supercharged is now up to you. A topic is supercharged when its battery is full and you’ve got real past paper questions right.</p>
+   <p class="hw-wait" id="hwWait" role="status">You can close this in <b id="hwSec">5</b></p>
+   <div id="hwBtns" hidden><button type="button" class="hw-go" id="hwGo">${c.left>0?'Go to my topics':'Keep them charged'}</button><button type="button" class="hw-later" id="hwX">Close</button></div></div>`;
   document.body.appendChild(o);document.body.classList.add('gated');HW_SHOWN=true;
-  $('hwGo').addEventListener('click',()=>{o.remove();document.body.classList.remove('gated');try{if(typeof tp!=='undefined'&&!tp.hidden)closePanel()}catch(e){}
-    hwToTopics()});
-  $('hwS3').addEventListener('submit',e=>{e.preventDefault();const v=($('hwS3p').value||'').trim().toLowerCase();
-    if(pwHash(v)==='e17c4c65'){try{localStorage.setItem(HW_S3KEY,'1')}catch(x){}o.remove();document.body.classList.remove('gated');hwPaint();document.querySelectorAll('.hwblock').forEach(x=>x.remove());
-      const t=document.createElement('div');t.className='hwtoast';t.setAttribute('role','status');t.innerHTML='<span><b>Unlocked.</b> The full site is open on this device.</span>';document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
-    else{$('hwS3e').hidden=false;$('hwS3p').select()}});
-  o.addEventListener('keydown',e=>{if(e.key==='Tab'){const f=[...o.querySelectorAll('button,input')].filter(x=>!x.disabled&&x.offsetParent);const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}});
-  setTimeout(()=>{const b=$('hwGo');b&&b.focus()},40)}
-function hwMaybe(){hwPaint();if(hwExempt())return;if(BM_BLOCK)return;const dm=document.getElementById('devModal');if(dm&&!dm.hidden)return;if(VIEW||!$('welcome').hidden)return;if(HW_SHOWN||document.getElementById('hwpop'))return;hwShow()}
+  const shut=go=>{o.remove();document.body.classList.remove('gated');if(go){try{if(typeof tp!=='undefined'&&!tp.hidden)closePanel()}catch(e){}hwToTopics()}};
+  /* the close buttons appear after five seconds, so the reminder is read first */
+  let left=5,ready=false;const tk=setInterval(()=>{if(!o.isConnected){clearInterval(tk);return}left--;if(left>0){$('hwSec').textContent=left;return}clearInterval(tk);ready=true;$('hwWait').hidden=true;$('hwBtns').hidden=false;const b=$('hwGo');b&&b.focus()},1000);
+  $('hwGo').addEventListener('click',()=>shut(true));$('hwX').addEventListener('click',()=>shut(false));
+  o.addEventListener('keydown',e=>{if(e.key==='Tab'){const f=[...o.querySelectorAll('button,input')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length){e.preventDefault();return}const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(ready)shut(false)}});
+  o.tabIndex=-1;setTimeout(()=>{try{o.focus()}catch(e){}},40)}
+function hwMaybe(){hwPaint();if(BM_BLOCK)return;const dm=document.getElementById('devModal');if(dm&&!dm.hidden)return;if(VIEW||!$('welcome').hidden)return;if(HW_SHOWN||document.getElementById('hwpop'))return;hwShow()}
 document.addEventListener('visibilitychange',()=>{if(!D5_OFF)return;if(document.hidden){HW_HID=Date.now()}else if(HW_HID&&Date.now()-HW_HID>60000&&!document.getElementById('hwpop')){HW_SHOWN=false;hwMaybe()}});
 function maybeGate(){
   if(D5_OFF){gate.hidden=true;if(!document.getElementById('hwpop')&&!(typeof tp!=='undefined'&&!tp.hidden))document.body.classList.remove('gated');hwMaybe();return}
