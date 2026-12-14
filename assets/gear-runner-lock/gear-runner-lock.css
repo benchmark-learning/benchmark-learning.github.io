@@ -1,0 +1,18 @@
+/* Gear Runner hidden tile. Copyright (c) 2026 N. Patterson. All rights reserved. */
+.grl-tile{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;margin:0;border:0;background:none;color:inherit;opacity:.22;cursor:pointer;border-radius:6px;transition:opacity .2s}
+.grl-tile:hover,.grl-tile:focus-visible{opacity:.7}
+.grl-tile:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.grl-tile svg{width:16px;height:16px}
+.grl-back{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,14,.72)}
+.grl-back[hidden]{display:none}
+.grl-box{width:100%;max-width:320px;background:#1f2326;color:#e9ecee;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:20px;font:16px/1.4 system-ui,sans-serif}
+.grl-box h2{margin:0 0 12px;font-size:17px;font-weight:600}
+.grl-box input{width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#15181a;color:inherit}
+.grl-box input:focus{outline:2px solid #9fd8cb;outline-offset:1px}
+.grl-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.grl-row button{font:inherit;font-size:15px;padding:9px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:none;color:inherit;cursor:pointer;min-height:40px}
+.grl-row .grl-go{background:#9fd8cb;color:#14201d;border-color:#9fd8cb;font-weight:600}
+.grl-msg{min-height:20px;margin-top:8px;font-size:14px;color:#f2a0a8}
+@media (prefers-reduced-motion:reduce){.grl-tile{transition:none}}
+/* BenchMark v11.9: BenchMark's own heading colour and typeface were leaking into the password box, making "Password" hard to read */
+.grl-back .grl-box h2{color:#e9ecee!important;font-family:inherit!important;letter-spacing:0!important;text-align:left!important}

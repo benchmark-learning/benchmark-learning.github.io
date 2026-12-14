@@ -1684,6 +1684,7 @@ html.bmload:has(.bml),html.bmload:has(.bml) body{background:#000!important;overf
 @keyframes bmlbar{0%{left:-40%}100%{left:100%}}
 @media (prefers-reduced-motion:reduce){.bml-bar i{animation:none;left:30%}}
 </style>
+<link rel="stylesheet" href="/assets/gear-runner-lock/gear-runner-lock.css">
 </head>
 <body class="bmw">
 <script>/* v10.31: haptics. Android: a short buzz for a right answer, a double buzz for finishing a level. iPhone: Safari gives a light tick when an on/off switch is toggled, so a hidden switch is clicked. Nothing on a wrong answer. */
@@ -1792,7 +1793,7 @@ addEventListener("keydown",function(e){var t=e.target;if(!t||!(t.isContentEditab
     <button type="button" class="lvl p5" data-soon="Advanced Higher Graphic Communication"><span class="lvl-big">AH</span><span class="lvl-subj">Graphic Communication</span><span class="lvl-name">Advanced Higher</span><span class="lvl-soon">Coming soon</span></button>
   </div>
   <div class="soonpop" id="soonPop" hidden role="dialog" aria-modal="true" aria-labelledby="soonT"><div class="soonbox"><h2 id="soonT">Still being built</h2><p id="soonX"></p><div class="row"><button type="button" class="btn" id="soonN5">Use National 5 D&amp;M</button><button type="button" class="btn ghost" id="soonClose">Close</button></div></div></div>
-<p class="bmcopy lvlcopy">© 2026 BenchMark Learning. All rights reserved.</p>
+<p class="bmcopy lvlcopy">© 2026 BenchMark Learning. All rights reserved. <button type="button" data-gear-runner-lock style="vertical-align:middle;margin-left:4px"></button></p>
 </section>
 
 <div id="app" class="app">
@@ -1841,7 +1842,7 @@ addEventListener("keydown",function(e){var t=e.target;if(!t||!(t.isContentEditab
 <section class="step tp-cad"><button type="button" class="homeback" data-gohome="1">← Home</button><div class="stephead"><h2>CAD</h2><span class="sub">SketchUp for Design and Manufacture</span></div><p class="cadlede">Computer skills for computer-aided design, using SketchUp. Watch each tutorial here, in order.</p><div id="cadBody"></div><p class="row"><a class="btn ghost" href="https://www.youtube.com/playlist?list=PLp6p320ESAGHRmRAagcbNb78Z8mTIb9Z6" target="_blank" rel="noopener">Open the playlist on YouTube ↗</a></p></section>
 </div>
 <p class="foot noprint"><button type="button" class="linkbtn" id="privLink">Your privacy</button> · <button type="button" class="linkbtn" id="teacherLink">Teachers</button></p>
-<p class="foot noprint bmcopy">© 2026 BenchMark Learning. All rights reserved.</p>
+<p class="foot noprint bmcopy">© 2026 BenchMark Learning. All rights reserved. <button type="button" data-gear-runner-lock style="vertical-align:middle;margin-left:4px"></button></p>
 </div>
 
 
@@ -8074,5 +8075,6 @@ function go(){if(finished)return;finished=true;ov.dataset.mode=ctl?"3d":"flat";
   if(ctl)ctl.finish(reveal);else{ov.classList.add('flat');seen();setTimeout(reveal,Math.max(350,1100-(Date.now()-shown)))}}
 })();</script>
 <script src="gauge.js" defer></script>
+<script src="/assets/gear-runner-lock/gear-runner-lock.js"></script>
 </body>
 </html>
