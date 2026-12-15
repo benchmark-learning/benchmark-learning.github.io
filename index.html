@@ -1570,6 +1570,10 @@ nav.tabs button[data-tab][aria-selected="true"]{border:2px solid #F4B3C2!importa
 .lvl-beta.lvl-new{top:-13px!important;right:-8px!important;font-size:14px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;border:0;background:#F4B3C2;color:#3A0F1E;box-shadow:0 4px 14px rgba(244,179,194,.45),0 0 0 3px #232428;transform:rotate(6deg);animation:lvlnew 2.4s ease-in-out infinite}
 @keyframes lvlnew{50%{transform:rotate(6deg) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.lvl-beta.lvl-new{animation:none}}
+.gcoach{margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid #3A3C42;background:#1E1F23}.gcoach .ppzh{margin:0 0 4px}.gcoach .pptick{margin:4px 0 8px}
+.gcup{margin:0 0 8px;font-weight:700;color:#8FE0B5}.gcnear,.gcnudge{margin:6px 0;padding:10px 12px;border-radius:10px;line-height:1.45;font-weight:600}
+.gcnear{background:rgba(246,195,168,.12);border-left:4px solid #F6C3A8;color:#F8DCCB}.gcnudge{background:rgba(205,182,242,.10);border-left:4px solid #CDB6F2;color:#E4D8F8}
+.gcoach .row{margin-top:10px}
 /* v10.20 padlocks while the homework lock is on */
 body.hw-locked :is(.lt-design,.lt-make,.lt-plan,.lt-cad,.wf-dash,#dgTile .dg-tile,#dgTile>div:first-child){position:relative}
 body.hw-locked :is(.lt-design,.lt-make,.lt-plan,.lt-cad,.wf-dash,#dgTile>div:first-child)::after{content:"";position:absolute;z-index:6;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(43,20,29,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4.5' y='10.5' width='15' height='11' rx='3' fill='%23FFB3BD' stroke='%23FFE3E7' stroke-width='1.2'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5' fill='none' stroke='%23FFB3BD' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='15.4' r='1.7' fill='%235A1A2E'/%3E%3Cpath d='M12 16.4v2.2' stroke='%235A1A2E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 0 0 1.5px #FFB3BD,0 4px 12px rgba(0,0,0,.45);pointer-events:none}
@@ -7316,7 +7320,7 @@ function paintExam(){
   const t=curTopic(),w=t.exam,cmd=(w.q.match(/^(Describe|Explain|Give|State|Name|Outline)/)||[])[1],prev=(S.exAns&&S.exAns[HUB])||'';
   const rec=PP_RECENT.filter(r=>r[4]===HUB).length;
   setBody(`<div class="flagwrap">${flagBtn('exam/'+HUB,'Topic exam · '+t.name,w.q)}</div><p class="qtext">${esc(w.q)} <span class="marks">(${w.max} marks)</span> ${cmd?`<button type="button" class="ppc cw" data-cw="${cmd}">${cmd}</button>`:''}</p>
-   <label for="exAns" class="sr">Your answer</label><textarea spellcheck="true" autocapitalize="sentences" id="exAns" placeholder="${MK[HUB]&&MK[HUB].type==='state'?'A short phrase for each point is enough…':'Write your answer in full sentences…'}">${esc(prev)}</textarea>
+   <label for="exAns" class="sr">Your answer</label><textarea spellcheck="true" autocapitalize="sentences" id="exAns" data-cmd="${cmd||''}" data-mk="${w.max}" placeholder="${MK[HUB]&&MK[HUB].type==='state'?'A short phrase for each point is enough…':'Write your answer in full sentences…'}">${esc(prev)}</textarea>
    <div class="row"><button class="btn" type="button" data-mark="1">Mark my answer</button></div><div id="exRes" aria-live="polite"></div>
    <div class="acc">${accItem('ex','See how you got your mark','<div id="exHow"></div>',' id="exHowD" hidden')}
    ${accItem('ex','Show model answer',`<div class="model"><p>${esc(w.model)}</p></div>`,` id="exModel"${S.ex&&S.ex[HUB]?'':' hidden'}`)}
@@ -7337,8 +7341,8 @@ tp.addEventListener('click',e=>{
   if(e.target.closest('[data-mark]')){
     const txt=$('exAns').value.trim();S.exAns=S.exAns||{};S.exAns[HUB]=txt;
     {const st=MK[HUB]&&MK[HUB].type==='state',n=txt.split(/\s+/).filter(Boolean).length;if(n<(st?1:4)){$('exRes').innerHTML=`<p class="fb bad">${st?'Write your answer first.':'Write your full answer first, in sentences.'}</p>`;save();return}}
-    {const max=(curTopic().exam||{}).max||1,g=GAUGE_LEARN&&gUse('benchmark','learn:'+HUB),o=g&&gRun(g,txt,max);if(o){const bf=topicStatus(HUB);S.ex[HUB]=[o.sc,max];S.exb=S.exb||{};{const pv=S.exb[HUB];if(!pv||o.sc/max>=pv[0]/pv[1])S.exb[HUB]=[o.sc,max]}evStamp('ex:'+HUB);save();topicCelebrate(HUB,bf);{const em=$('exModel');if(em)em.hidden=false}
-     const guide=!!(g.meta&&g.meta.untuned);if(o.sc>=max)bmBuzz();exShow(gHead(o,max,guide),gHow(o,guide?'Gauge’s marking for this question is still being checked, so treat this mark as a guide. Your teacher’s mark is the real one.':'Your teacher’s mark is the real one.'));{const d=tp.querySelector('[data-pdone]');if(d){d.disabled=false;d.removeAttribute('title')}}$('exRes').scrollIntoView({block:'nearest'});return}}
+    {const max=(curTopic().exam||{}).max||1,g=GAUGE_LEARN&&gUse('benchmark','learn:'+HUB),o=g&&gRun(g,txt,max);if(o){const bf=topicStatus(HUB);S.ex[HUB]=[o.sc,max];S.exb=S.exb||{};{const pv=S.exb[HUB];if(!pv||o.sc/max>=pv[0]/pv[1])S.exb[HUB]=[o.sc,max]}evStamp('ex:'+HUB);save();topicCelebrate(HUB,bf);const ck=gCoach('learn:'+HUB,txt,'ex:'+HUB),hold=!!ck&&o.sc<max&&ck.att<3;{const em=$('exModel');if(em&&!hold)em.hidden=false}
+     const guide=!!(g.meta&&g.meta.untuned);if(o.sc>=max)bmBuzz();exShow(gHead(o,max,guide),gHow(o,guide?'Gauge’s marking for this question is still being checked, so treat this mark as a guide. Your teacher’s mark is the real one.':'Your teacher’s mark is the real one.',hold));if(ck)$('exRes').insertAdjacentHTML('beforeend',gCoachHTML(ck,o.sc,max,'exAns',hold?'exModel':''));{const d=tp.querySelector('[data-pdone]');if(d){d.disabled=false;d.removeAttribute('title')}}$('exRes').scrollIntoView({block:'nearest'});return}}
     const bf=topicStatus(HUB);const r=markAnswer(HUB,txt);S.ex[HUB]=[r.score,r.max];S.exb=S.exb||{};{const pv=S.exb[HUB];if(!pv||r.score/r.max>=pv[0]/pv[1])S.exb[HUB]=[r.score,r.max]}evStamp('ex:'+HUB);save();topicCelebrate(HUB,bf);{const em=$('exModel');if(em)em.hidden=false}
     if(r.score>=r.max)bmBuzz();exShow(`<p class="mscore"><span>Estimated mark</span><b>${r.score} / ${r.max}</b></p>`,`<p class="mtip">${esc(r.tip)}</p>
      <div class="mans">${highlight(txt,r.spans)}</div>
@@ -7644,6 +7648,8 @@ function whPaint(ta){const H=whFn();if(!H)return;const wrap=ta.parentNode,bd=wra
   if(n('stop'))msg.push(n('stop')===1?'A new point might start at the green dot: add a full stop.':'New points might start at the green dots: add full stops.');
   if(n('capital'))msg.push('Start each sentence with a capital letter.');
   if(n('word'))msg.push('Write the underlined words in full so the marker can read them.');
+  /* v11.10: Gauge's command-word hints (Gauge 1.18 and later): the same quiet line, never content, never a mark */
+  {const G=window.Gauge;if(G&&typeof G.commandHints==='function'&&ta.dataset.cmd&&t.trim()){try{(G.commandHints(ta.dataset.cmd,+ta.dataset.mk||1,t)||[]).forEach(h=>{if(h&&h.message&&msg.indexOf(h.message)<0)msg.push(h.message)})}catch(e){}}}
   if(tip&&tip.classList.contains('whtip'))tip.textContent=msg.join(' ')}
 function whAttach(ta){if(ta.dataset.wh||!whFn())return;ta.dataset.wh='1';
   const cs=getComputedStyle(ta),wrap=document.createElement('div');wrap.className='whwrap';wrap.style.margin=cs.margin;wrap.style.background=cs.backgroundColor;wrap.style.borderRadius=cs.borderRadius;
@@ -7720,7 +7726,7 @@ function paintPPQ(k,stage){
       ${ppMI(k).replace('<details class="ppmi">','<details class="ppmi" open>')}
       <div class="row"><button type="button" class="btn" data-ppready="1">Attempt it again</button></div></div>`,PPFOOT);return}
   setBody(ppHead(y,q,mk,cmd,txt)+`
-   <label for="ppAns" class="sr">Your answer</label><textarea spellcheck="true" autocapitalize="sentences" id="ppAns" placeholder="${/^(Describe|Explain)$/i.test(cmd||'')?'Write your answer in full sentences…':'A word or short phrase is enough…'}">${esc(S.ppa[k]||'')}</textarea>
+   <label for="ppAns" class="sr">Your answer</label><textarea spellcheck="true" autocapitalize="sentences" id="ppAns" data-cmd="${esc(cmd||'')}" data-mk="${mk||1}" placeholder="${/^(Describe|Explain)$/i.test(cmd||'')?'Write your answer in full sentences…':'A word or short phrase is enough…'}">${esc(S.ppa[k]||'')}</textarea>
    <div class="row"><button class="btn" type="button" data-ppcheck="1">Check my answer</button></div><div id="ppRes" aria-live="polite"></div><div id="ppMI">${S.ppd&&S.ppd[k]!=null?ppMI(k):''}</div>
    ${S.ppd&&S.ppd[k]!=null?'':'<button type="button" class="pphard" data-pphard="1">I’m finding this too hard</button>'}`,PPFOOT);
   if(soft)ppSoft(cmd,mk);
@@ -7744,11 +7750,20 @@ function gPack(k){const G=window.Gauge;if(!G)return null;const r=ppGet(k);if(!r)
   try{const list=G.packs().map(p=>p.id);if(!list.includes(id))return null;const P=G.use(id);if(!P.questions||!P.questions[pid])return null;return {P,pid,meta:G.packs().find(p=>p.id===id)}}catch(e){return null}}
 function gBadge(){const G=window.Gauge;if(!G)return '';return `<span class="gwrap"><button type="button" class="gbadge" data-gbadge aria-expanded="false" aria-describedby="gInfo">${G.icon||''}<span>${esc(G.badge||'Gauge')}</span></button><span class="ginfo" id="gInfo" role="tooltip" hidden>${esc(G.badgeInfo||'')}</span></span>`}
 function gUse(packId,qid){const G=window.Gauge;if(!G)return null;try{const meta=G.packs().find(p=>p.id===packId);if(!meta)return null;const P=G.use(packId);if(!P.questions||!P.questions[qid])return null;return {P,pid:qid,meta}}catch(e){return null}}
+/* v11.10: Gauge's coaching (Gauge 1.18 and later; with an older gauge.js nothing changes). The attempt count lives in memory only.
+   Until the pupil has full marks or has tried three times, the marking points and the model answer stay out of sight, so there is a reason to try again. */
+const GATT={};
+function gCoach(id,txt,key){const G=window.Gauge;if(!G||typeof G.coach!=='function')return null;try{const a=GATT[key]||(GATT[key]={n:0,first:null}),c=G.coach(id,txt,a.n+1);if(!c)return null;a.n++;if(a.first===null)a.first=+c.mark||0;return {c,att:a.n,first:a.first}}catch(e){console.warn('Gauge coach',e);return null}}
+function gCoachHTML(k,sc,max,box,model){const c=k.c,cr=(c.credited||[]).filter(x=>x&&x.said),done=!!c.complete||sc>=max,up=k.att>1&&sc>k.first?sc-k.first:0,nm=!done&&c.nearMiss&&c.nearMiss.message?c.nearMiss:null;
+  return `<div class="gcoach">${up?`<p class="gcup">${up} more mark${up===1?'':'s'} than your first try.</p>`:''}${cr.length?`<p class="ppzh">You got the mark for</p><ul class="pptick">${cr.map(x=>`<li class="got"><span aria-hidden="true">✓</span> “${esc(x.said)}”</li>`).join('')}</ul>`:''}${nm?`<p class="gcnear">${nm.said?`“${esc(nm.said)}” `:''}${esc(nm.message)}</p>`:c.nudge&&c.nudge.text?`<p class="gcnudge">${esc(c.nudge.text)}</p>`:''}${done?'':`<div class="row"><button type="button" class="btn" data-gimprove="${box}">Improve my answer</button>${model&&k.att<3?`<button type="button" class="btn ghost" data-gmodel="${model}">Show me the model answer</button>`:''}</div>`}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gimprove],[data-gmodel]');if(!b)return;
+  if(b.dataset.gmodel){const m=$(b.dataset.gmodel);if(m){m.hidden=false;m.open=true;m.scrollIntoView({block:'nearest'})}b.remove();return}
+  const ta=$(b.dataset.gimprove);if(ta){ta.disabled=false;ta.readOnly=false;ta.scrollIntoView({block:'center'});ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(_){}}});
 function gRun(g,raw,max){try{const res=g.P.markPart(g.pid,raw),sc=Math.max(0,Math.min(max,+res.mark||0));return {res,sc,fb:g.P.feedback(g.pid,res,sc,max)}}catch(e){console.warn('Gauge',e);return null}}
 function accItem(g,title,body,extra){return `<details class="xmore" name="acc-${g}" data-acc="${g}"${extra||''}><summary>${title}</summary><div class="accb">${body}</div></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open||!d.dataset.acc)return;document.querySelectorAll('details[data-acc="'+d.dataset.acc+'"]').forEach(x=>{if(x!==d&&x.open)x.open=false})},true);
 function gHead(o,max,guide){return `<p class="mscore"><span>Gauge mark${guide?'<span class="gguide">a guide</span>':''}</span><b>${o.sc} / ${max}</b></p>${gBadge()}`}
-function gHow(o,small){const hits=(o.res.hits||[]).filter(h=>h&&h.label);const fbH=String(o.fb||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>`<p class="mtip">${esc(s)}</p>`).join('');
+function gHow(o,small,hold){const hits=hold?[]:(o.res.hits||[]).filter(h=>h&&h.label);const fbH=String(o.fb||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>`<p class="mtip">${esc(s)}</p>`).join('');
   return `<div class="gfb">${fbH}</div>${hits.length?`<p class="ppzh">What earned your mark${hits.length===1?'':'s'}</p><ul class="pptick">${hits.map(h=>`<li class="got"><span aria-hidden="true">✓</span> ${esc(h.label)}</li>`).join('')}</ul>`:''}<p class="msmall">${small}</p>`}
 function gHTML(o,max,guide,small){const hits=(o.res.hits||[]).filter(h=>h&&h.label);const fbH=String(o.fb||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>`<p class="mtip">${esc(s)}</p>`).join('');
   return `<div class="mres gres"><p class="mscore"><span>Gauge mark${guide?'<span class="gguide">a guide</span>':''}</span><b>${o.sc} / ${max}</b></p><div class="gfb">${fbH}</div>
@@ -7764,6 +7779,7 @@ function ppGauge(k,raw){const g=gPack(k);if(!g)return false;const r=ppGet(k),[y,
   const sc=Math.max(0,Math.min(max,+res.mark||0)),guide=!!(g.meta&&g.meta.untuned);if(sc>=max)bmBuzz();
   S.ppd=S.ppd||{};const bf=topicStatus(l);S.ppd[k]=Math.max(sc,S.ppd[k]||0);evStamp('pp:'+k);save();if($('ppMI'))$('ppMI').innerHTML=ppMI(k);if(MK[l])setTimeout(()=>topicCelebrate(l,bf),900);
   ppShowRes(k,gHead({sc},max,guide),gHow({res,fb,sc},guide?`Gauge’s marking for ${y==='Practice'?'this practice question':'the '+y+' paper'} is still being checked against real answers, so treat this mark as a guide. If you’re not sure, check with your teacher.`:'If you’re not sure about your mark, check it with your teacher.'));
+  if(g.meta&&g.meta.id==='benchmark'){const ck=gCoach(g.pid,raw,'pp:'+k);if(ck)$('ppRes').insertAdjacentHTML('beforeend',gCoachHTML(ck,sc,max,'ppAns',''))}
   return true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gbadge]');document.querySelectorAll('.ginfo').forEach(t=>{const own=b&&t.previousElementSibling===b;if(!own){t.hidden=true;const bb=t.previousElementSibling;bb&&bb.setAttribute('aria-expanded','false')}});
   if(b){const t=b.nextElementSibling;if(b.dataset.hov==='1'){t.hidden=false;delete b.dataset.hov}else t.hidden=!t.hidden;b.dataset.pin=t.hidden?'':'1';b.setAttribute('aria-expanded',String(!t.hidden))}});

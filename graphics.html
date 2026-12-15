@@ -16,6 +16,8 @@ a.allc,a.tb-title,a.wfeature{text-decoration:none}a.wfeature{display:block}
 .gc-sym{border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#1E2024;padding:8px 10px;font-size:12.5px;line-height:1.35;color:#C9CDD3}
 .gc-sym svg{width:100%;height:auto;color:#fff}.gc-sym b{display:block;color:#fff;font-size:13.5px}
 .gc-fig{margin:10px 0;text-align:center}.gc-wheel{max-width:240px;display:block;margin:0 auto}.gc-fig figcaption{font-size:13px;opacity:.8}
+#mk .mscore{align-items:center;gap:12px}#mk .mscore b{white-space:nowrap}
+.gcoach{margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid #3A3C42;background:#1E1F23}.gcoach .ppzh{margin:0 0 4px}.gcoach .pptick{margin:4px 0 8px}.gcup{margin:0 0 8px;font-weight:700;color:#8FE0B5}.gcnear,.gcnudge{margin:6px 0;padding:10px 12px;border-radius:10px;line-height:1.45;font-weight:600}.gcnear{background:rgba(246,195,168,.12);border-left:4px solid #F6C3A8;color:#F8DCCB}.gcnudge{background:rgba(205,182,242,.10);border-left:4px solid #CDB6F2;color:#E4D8F8}.gcoach .row{margin-top:10px}
 .gc-chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(128,128,128,.25);font-weight:400}.gc-chk:last-child{border-bottom:0}
 .gc-chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#5A1A2E}
 .gc-form{align-items:flex-end}.gc-form label{display:flex;flex-direction:column;gap:4px;font-size:13px}.gc-form input,.gc-form select{padding:9px 10px;border-radius:10px;border:1.5px solid rgba(128,128,128,.45);font:inherit;min-width:140px}
@@ -29,7 +31,7 @@ a.allc,a.tb-title,a.wfeature{text-decoration:none}a.wfeature{display:block}
 <div class="tabpanel" role="tabpanel" id="tab-learn"><section class="step tp-learn"><div id="learnBody"></div></section></div>
 <p class="sub bmcopy">© 2026 BenchMark Learning. All rights reserved. Your progress is kept on this device only: nothing is sent anywhere. Content follows the National 5 Graphic Communication course specification (version 2.3). Past paper questions and marking points are from Qualifications Scotland (SQA) question papers and marking instructions; the diagrams are BenchMark’s own drawings. <button type="button" data-gear-runner-lock style="vertical-align:middle;margin-left:4px"></button></p>
 </div></div>
-<script src="gcsymbols.js"></script><script src="gcdata.js"></script>
+<script src="gcsymbols.js"></script><script src="gcdata.js"></script><script src="gauge.js" defer></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),T=window.GC_TOPICS,A=window.GC_AREAS,G=window.GCSYM,PP=window.GC_PP||[],KEY='bm-gc-n5-v2';
@@ -125,7 +127,36 @@ function test(id){const t=find(id),qs=shuf(t.q);let i=0,score=0;
  paint()}
 /* ----- Get exam ready ----- */
 function markCard(x,isPP){return (x.model?`<div class="blk"><h4>Model answer</h4><p>${esc(x.model)}</p></div>`:'')+`<div class="blk"><h4>Mark your answer</h4><p class="sub">${isPP?'These are the answers the markers accepted. ':''}Tick each point your answer made clearly${x.pts.length>x.max?', up to '+x.max:''}. Be honest: a marker can only credit what is written down.</p>${x.g?`<p class="sub"><b>Marker’s note:</b> ${esc(x.g)}</p>`:''}<div class="gc-chks">${x.pts.map((q,i)=>`<label class="gc-chk"><input type="checkbox" data-i="${i}"><span>${esc(q)}</span></label>`).join('')}</div><div class="row"><button type="button" class="btn" id="sv">Save my mark</button><b id="tot">0 / ${x.max}</b></div></div>`}
-function question(id,x,label,isPP,onSave){const t=find(id);
+/* ----- v11.10: the topic exam question marked by Gauge (ids gc:<topicId>, Gauge 1.20 and later) -----
+   If gauge.js has not loaded, is an older copy, or does not know the question, the tick list below is used instead. */
+const GC_CMD={'g-ortho':'Explain','g-pictorial':'Explain','g-colour':'Explain','g-forms':'State'},GATT={};
+function gcGauge(id){const G=window.Gauge;if(!G)return null;try{const meta=G.packs().find(p=>p.id==='benchmark');if(!meta)return null;const P=G.use('benchmark'),qid='gc:'+id;if(!P.questions||!P.questions[qid])return null;return {G,P,qid,meta}}catch(e){return null}}
+function gcHints(g,id,max,txt){const out=[];if(!txt.trim())return out;try{if(typeof g.G.writingHints==='function'){const hs=g.G.writingHints(txt)||[],n=k=>hs.filter(h=>h.kind===k).length;if(n('stop'))out.push('Two points may have run together: end each point with a full stop.');if(n('capital'))out.push('Start each sentence with a capital letter.');if(n('word'))out.push('Write shortened words in full so the marker can read them.')}}catch(e){}
+ try{if(typeof g.G.commandHints==='function')(g.G.commandHints(GC_CMD[id]||'Describe',max,txt)||[]).forEach(h=>{if(h&&h.message&&out.indexOf(h.message)<0)out.push(h.message)})}catch(e){}return out}
+function gaugeQuestion(id,x,label,g){const t=find(id),max=x.max,after=()=>{ppOf(id).length?exam(id):hub(id)};
+ B().innerHTML=backRow(id)+`<article class="ltopic ${ACLS[t.area]}"><p class="eyebrow">${esc(label)}</p><h2 class="ltitle sr">${esc(t.name)}</h2><div class="blk"><div class="q"><p class="qtext">${esc(x.q)} <span class="marks">(${max} mark${max>1?'s':''})</span></p>
+ <label for="lAns" style="font-weight:400;color:var(--muted)">Your answer</label><textarea spellcheck="true" autocapitalize="sentences" id="lAns" placeholder="Write your answer in full sentences…"></textarea><p class="whtip" id="gcTip" aria-live="polite"></p>
+ <div class="row"><button class="btn" type="button" id="gmark">Mark my answer</button></div></div></div><div id="mk" aria-live="polite"></div></article>`;
+ const ta=$('lAns');let tm=0;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{$('gcTip').textContent=gcHints(g,id,max,ta.value).join(' ')},300)});
+ $('gmark').onclick=()=>{const txt=ta.value.trim(),nw=txt.split(/\s+/).filter(Boolean).length;if(nw<4){$('mk').innerHTML='<p class="fb bad">Write your full answer first, in sentences.</p>';return}
+  let res,sc,fb='';try{res=g.P.markPart(g.qid,txt);sc=Math.max(0,Math.min(max,+res.mark||0));fb=g.P.feedback(g.qid,res,sc,max)||''}catch(e){console.warn('Gauge',e);$('mk').innerHTML='';return question2(id,x,label,after)}
+  const a=GATT[id]||(GATT[id]={n:0,first:null});let c=null;try{if(typeof g.G.coach==='function')c=g.G.coach(g.qid,txt,a.n+1)}catch(e){c=null}a.n++;if(a.first===null)a.first=sc;
+  {const o=S.exb[id];if(!o||sc>=o[0])S.exb[id]=[sc,max];save()}
+  const done=sc>=max||(c&&c.complete),open=done||a.n>=3||!c,guide=!!g.meta.untuned,up=a.n>1&&sc>a.first?sc-a.first:0;
+  const cr=c?(c.credited||[]).filter(k=>k&&k.said):[],hits=(res.hits||[]).filter(h=>h&&h.label),nm=c&&!done&&c.nearMiss&&c.nearMiss.message?c.nearMiss:null;
+  const fbH=String(fb).split(/\n+/).map(v=>v.trim()).filter(Boolean).map(v=>`<p class="mtip">${esc(v)}</p>`).join('');
+  $('mk').innerHTML=`<div class="mres mcard"><p class="mscore"><span>Gauge mark${guide?'<span class="gguide">a guide</span>':''}</span><b>${sc} / ${max}</b></p></div>
+  <div class="gcoach">${up?`<p class="gcup">${up} more mark${up===1?'':'s'} than your first try.</p>`:''}
+  ${cr.length?`<p class="ppzh">You got the mark for</p><ul class="pptick">${cr.map(k=>`<li class="got"><span aria-hidden="true">✓</span> “${esc(k.said)}”</li>`).join('')}</ul>`:''}
+  ${nm?`<p class="gcnear">${nm.said?`“${esc(nm.said)}” `:''}${esc(nm.message)}</p>`:c&&c.nudge&&c.nudge.text?`<p class="gcnudge">${esc(c.nudge.text)}</p>`:(!c?fbH:'')}
+  <div class="row">${done?'':`<button type="button" class="btn" id="gimp">Improve my answer</button>`}${open?'':`<button type="button" class="btn ghost" id="gmod">Show me the model answer</button>`}<button type="button" class="btn ${done?'':'ghost'}" id="gdone">Done</button></div></div>
+  <div id="gopen"${open?'':' hidden'}>${hits.length?`<div class="blk"><h4>What earned your mark${hits.length===1?'':'s'}</h4><ul class="pptick">${hits.map(h=>`<li class="got"><span aria-hidden="true">✓</span> ${esc(h.label)}</li>`).join('')}</ul></div>`:''}<div class="blk"><h4>Model answer</h4><p>${esc(x.model)}</p></div></div>
+  <p class="sub">${guide?'Gauge’s marking for this question is still being checked, so treat this mark as a guide. ':''}Your teacher’s mark is the real one. Your answer is not saved or sent anywhere.</p>`;
+  const im=$('gimp');if(im)im.onclick=()=>{ta.scrollIntoView({block:'center'});ta.focus()};const gm=$('gmod');if(gm)gm.onclick=()=>{$('gopen').hidden=false;gm.remove()};$('gdone').onclick=after;$('mk').scrollIntoView({behavior:'smooth',block:'start'})};
+ scrollTo(0,0)}
+function question2(id,x,label,after){return tickQuestion(id,x,label,false,n=>{const o=S.exb[id];if(!o||n>=o[0])S.exb[id]=[n,x.max];save();after()})}
+function question(id,x,label,isPP,onSave){if(!isPP){const g=gcGauge(id);if(g)return gaugeQuestion(id,x,label,g)}return tickQuestion(id,x,label,isPP,onSave)}
+function tickQuestion(id,x,label,isPP,onSave){const t=find(id);
  B().innerHTML=backRow(id)+`<article class="ltopic ${ACLS[t.area]}"><p class="eyebrow">${esc(label)}</p><h2 class="ltitle sr">${esc(t.name)}</h2><div class="blk"><div class="q"><p class="qtext">${esc(x.q)} <span class="marks">(${x.max} mark${x.max>1?'s':''})</span></p>${x.sym?syms(x.sym,1):''}
  <label for="lAns" style="font-weight:400;color:var(--muted)">Your answer</label><textarea spellcheck="true" autocapitalize="sentences" id="lAns" placeholder="Write your answer here, or on paper. It is not saved or sent anywhere."></textarea>
  <div class="row"><button class="btn" type="button" id="show">${isPP?'Show the marking instructions':'Show the model answer'}</button>${isPP?`<button class="btn ghost" type="button" data-panel="exam">Back to the questions</button>`:''}</div></div></div><div id="mk"></div></article>`;
